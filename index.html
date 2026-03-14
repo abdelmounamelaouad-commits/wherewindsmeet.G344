@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Where Winds Meet — AAA Wuxia Open-World</title>
+
+  <!-- ═══════════════════════════════════════════
+       PROFESSIONAL META TAGS (OG / Social Share)
+  ═══════════════════════════════════════════ -->
+  <meta name="description" content="Experience the AAA Next-Gen Wuxia Open-World. Powered by Unreal Engine 5. Free to Play. No Pay-to-Win." />
+  <meta name="keywords" content="Where Winds Meet, Wuxia, Open World, Unreal Engine 5, Free to Play, AAA Game" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#000000" />
+
+  <!-- Open Graph (WhatsApp / Facebook / Discord) -->
+  <meta property="og:type"        content="website" />
+  <meta property="og:title"       content="Where Winds Meet — AAA Wuxia Open-World" />
+  <meta property="og:description" content="Experience the AAA Next-Gen Wuxia Open-World. Powered by Unreal Engine 5. Free to Play on PC." />
+  <meta property="og:url"         content="https://to.wendiro.com/u?k=9db47141846349488810b469b5a18a32&via=25826" />
+  <meta property="og:image"       content="https://res.cloudinary.com/dtgdbdcp0/image/upload/v1773445977/og-cover.jpg" />
+  <meta property="og:site_name"   content="Where Winds Meet" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card"        content="summary_large_image" />
+  <meta name="twitter:title"       content="Where Winds Meet — AAA Wuxia Open-World" />
+  <meta name="twitter:description" content="Experience the AAA Next-Gen Wuxia Open-World. Powered by Unreal Engine 5. Free to Play." />
+  <meta name="twitter:image"       content="https://res.cloudinary.com/dtgdbdcp0/image/upload/v1773445977/og-cover.jpg" />
+
+  <!-- Favicon (SVG inline data URI — no external dependency) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23000'/><text x='50' y='72' font-size='60' text-anchor='middle' fill='%23c9a84c'>⚔</text></svg>" />
+
+  <!-- Google Fonts: Cinzel (cinematic) + Raleway (UI text) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ═══════════════════════════════════════════
+       RESET & BASE
+    ═══════════════════════════════════════════ */
+    *, *::before, *::after {
+      margin: 0; padding: 0; box-sizing: border-box;
+    }
+
+    :root {
+      --gold:        #c9a84c;
+      --gold-light:  #f0d080;
+      --gold-dark:   #8a6820;
+      --gold-glow:   rgba(201, 168, 76, 0.55);
+      --white:       #ffffff;
+      --off-white:   #e8e0d0;
+      --dim:         rgba(0,0,0,0.55);
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: #000;
+      cursor: default;
+    }
+
+    /* ═══════════════════════════════════════════
+       LOADER SCREEN
+    ═══════════════════════════════════════════ */
+    #loader {
+      position: fixed; inset: 0; z-index: 9999;
+      background: #000;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 28px;
+      transition: opacity 0.9s ease, visibility 0.9s ease;
+    }
+    #loader.hidden { opacity: 0; visibility: hidden; }
+
+    .loader-logo {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.4rem, 4vw, 2.2rem);
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      text-shadow: 0 0 30px var(--gold-glow);
+      animation: loaderPulse 1.8s ease-in-out infinite;
+    }
+    @keyframes loaderPulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.4; }
+    }
+
+    .loader-bar-wrap {
+      width: clamp(180px, 30vw, 280px);
+      height: 2px;
+      background: rgba(201,168,76,0.18);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .loader-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-light), var(--gold-dark));
+      border-radius: 99px;
+      animation: loadBar 2.2s ease-in-out forwards;
+    }
+    @keyframes loadBar {
+      0%   { width: 0%; }
+      60%  { width: 75%; }
+      100% { width: 100%; }
+    }
+
+    .loader-sub {
+      font-family: 'Raleway', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.35em;
+      color: rgba(201,168,76,0.55);
+      text-transform: uppercase;
+    }
+
+    /* ═══════════════════════════════════════════
+       VIDEO BACKGROUND
+    ═══════════════════════════════════════════ */
+    #bg-video {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      object-fit: cover;
+      object-position: center center;
+      z-index: 0;
+      opacity: 0;
+      transition: opacity 1.2s ease;
+      /* GPU acceleration — prevents black screen */
+      transform: translateZ(0) scale(1.01);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      will-change: opacity, transform;
+      -webkit-transform: translateZ(0) scale(1.01);
+    }
+    #bg-video.visible { opacity: 1; }
+
+    /* ═══════════════════════════════════════════
+       OVERLAY SYSTEM (3 layers, center stays clear)
+    ═══════════════════════════════════════════ */
+    .overlay-top {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background: linear-gradient(
+        to bottom,
+        rgba(0,0,0,0.82) 0%,
+        rgba(0,0,0,0.45) 18%,
+        transparent       42%
+      );
+    }
+    .overlay-bottom {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background: linear-gradient(
+        to top,
+        rgba(0,0,0,0.92) 0%,
+        rgba(0,0,0,0.60) 22%,
+        transparent       48%
+      );
+    }
+    .overlay-vignette {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background: radial-gradient(
+        ellipse 110% 110% at 50% 50%,
+        transparent 30%,
+        rgba(0,0,0,0.55) 100%
+      );
+    }
+
+    /* ═══════════════════════════════════════════
+       MAIN CONTENT WRAPPER
+    ═══════════════════════════════════════════ */
+    #content {
+      position: fixed; inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(24px, 5vh, 52px) clamp(20px, 5vw, 60px);
+      pointer-events: none;
+    }
+
+    /* ═══════════════════════════════════════════
+       TOP SECTION — TITLE
+    ═══════════════════════════════════════════ */
+    .top-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      opacity: 0;
+      transform: translateY(-28px);
+      animation: fadeDown 1s cubic-bezier(0.22,1,0.36,1) 0.4s forwards;
+    }
+    @keyframes fadeDown {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .aaa-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Raleway', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.5em;
+      color: var(--gold);
+      text-transform: uppercase;
+      border: 1px solid rgba(201,168,76,0.35);
+      padding: 5px 16px;
+      border-radius: 2px;
+      background: rgba(0,0,0,0.25);
+      backdrop-filter: blur(6px);
+    }
+    .aaa-badge::before,
+    .aaa-badge::after {
+      content: '';
+      display: block;
+      width: 24px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold));
+    }
+    .aaa-badge::after {
+      background: linear-gradient(90deg, var(--gold), transparent);
+    }
+
+    /* ── Main Title ── */
+    .main-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(2.6rem, 8.5vw, 7.2rem);
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: 0.08em;
+      text-align: center;
+      color: var(--white);
+      text-transform: uppercase;
+      /* Layered cinematic text-shadow for depth */
+      text-shadow:
+        0  0  8px  rgba(255,255,255,0.15),
+        0  2px 4px  rgba(0,0,0,0.9),
+        0  4px 12px rgba(0,0,0,0.8),
+        0  8px 32px rgba(0,0,0,0.7),
+        0  0  60px  var(--gold-glow),
+        0  0  120px rgba(201,168,76,0.18);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Shimmer sweep across the title */
+    .main-title::after {
+      content: '';
+      position: absolute;
+      top: 0; left: -120%;
+      width: 60%; height: 100%;
+      background: linear-gradient(
+        105deg,
+        transparent 20%,
+        rgba(255,255,255,0.12) 50%,
+        transparent 80%
+      );
+      animation: titleShimmer 5s ease-in-out 2.5s infinite;
+      pointer-events: none;
+    }
+    @keyframes titleShimmer {
+      0%   { left: -120%; }
+      40%  { left: 160%; }
+      100% { left: 160%; }
+    }
+
+    /* Gold divider under title */
+    .title-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 1.1s forwards;
+    }
+    .title-divider span {
+      display: block;
+      height: 1px;
+      width: clamp(50px, 10vw, 120px);
+      background: linear-gradient(90deg, transparent, var(--gold));
+    }
+    .title-divider span:last-child {
+      background: linear-gradient(90deg, var(--gold), transparent);
+    }
+    .title-divider i {
+      font-style: normal;
+      font-size: 0.55rem;
+      color: var(--gold);
+      letter-spacing: 0.3em;
+      font-family: 'Raleway', sans-serif;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    /* ═══════════════════════════════════════════
+       BOTTOM SECTION
+    ═══════════════════════════════════════════ */
+    .bottom-block {
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    /* ── CTA Button (Bottom Left) ── */
+    .cta-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      pointer-events: all;
+      opacity: 0;
+      transform: translateY(28px);
+      animation: fadeUp 0.9s cubic-bezier(0.22,1,0.36,1) 0.8s forwards;
+    }
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .cta-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 38px;
+      font-family: 'Cinzel', serif;
+      font-size: clamp(0.8rem, 2vw, 1.05rem);
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: #000;
+      background: linear-gradient(
+        135deg,
+        var(--gold-dark)  0%,
+        var(--gold)       35%,
+        var(--gold-light) 60%,
+        var(--gold)       80%,
+        var(--gold-dark)  100%
+      );
+      background-size: 250% 250%;
+      border: none;
+      outline: none;
+      clip-path: polygon(14px 0%, 100% 0%, calc(100% - 14px) 100%, 0% 100%);
+      cursor: pointer;
+      overflow: hidden;
+      /* Pulse glow animation */
+      animation: ctaPulse 2.8s ease-in-out infinite, bgShift 4s ease infinite;
+      box-shadow:
+        0 0 24px rgba(201,168,76,0.5),
+        0 4px 24px rgba(0,0,0,0.5);
+    }
+    @keyframes bgShift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes ctaPulse {
+      0%, 100% {
+        box-shadow:
+          0 0 18px rgba(201,168,76,0.45),
+          0 4px 20px rgba(0,0,0,0.5);
+      }
+      50% {
+        box-shadow:
+          0 0 48px rgba(201,168,76,0.85),
+          0 0 80px rgba(240,208,128,0.35),
+          0 4px 28px rgba(0,0,0,0.5);
+      }
+    }
+
+    /* ── SHINE / SWEEP on CTA every 3s ── */
+    .cta-btn::before {
+      content: '';
+      position: absolute;
+      top: -10%; left: -80%;
+      width: 50%; height: 120%;
+      background: linear-gradient(
+        105deg,
+        transparent 20%,
+        rgba(255,255,255,0.65) 50%,
+        transparent 80%
+      );
+      transform: skewX(-18deg);
+      animation: ctaShine 3s ease-in-out 1.5s infinite;
+      pointer-events: none;
+    }
+    @keyframes ctaShine {
+      0%   { left: -80%; opacity: 1; }
+      35%  { left: 130%; opacity: 1; }
+      36%  { opacity: 0; }
+      100% { left: 130%; opacity: 0; }
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-3px) scale(1.025);
+      transition: transform 0.22s cubic-bezier(0.22,1,0.36,1);
+      box-shadow:
+        0 0 70px rgba(201,168,76,0.9),
+        0 0 120px rgba(240,208,128,0.4),
+        0 8px 32px rgba(0,0,0,0.6);
+    }
+    .cta-btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .cta-arrow {
+      font-size: 1.1em;
+      transition: transform 0.22s ease;
+    }
+    .cta-btn:hover .cta-arrow { transform: translateX(4px); }
+
+    .cta-free-badge {
+      font-family: 'Raleway', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.4em;
+      color: rgba(201,168,76,0.75);
+      text-transform: uppercase;
+      padding-left: 6px;
+    }
+
+    /* ── Technical Info (Bottom Right) ── */
+    .tech-info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+      opacity: 0;
+      transform: translateY(28px);
+      animation: fadeUp 0.9s cubic-bezier(0.22,1,0.36,1) 1.1s forwards;
+    }
+
+    .tech-headline {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(0.85rem, 2.2vw, 1.25rem);
+      font-weight: 600;
+      color: var(--off-white);
+      letter-spacing: 0.06em;
+      text-align: right;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.9);
+      line-height: 1.4;
+    }
+    .tech-headline em {
+      font-style: normal;
+      color: var(--gold-light);
+      text-shadow:
+        0 0 18px var(--gold-glow),
+        0 2px 12px rgba(0,0,0,0.9);
+    }
+
+    .tech-desc {
+      font-family: 'Raleway', sans-serif;
+      font-size: clamp(0.7rem, 1.4vw, 0.82rem);
+      font-weight: 400;
+      color: rgba(232,224,208,0.65);
+      text-align: right;
+      line-height: 1.6;
+      max-width: 320px;
+      text-shadow: 0 1px 8px rgba(0,0,0,0.9);
+    }
+
+    .tech-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .badge {
+      font-family: 'Raleway', sans-serif;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 2px;
+      backdrop-filter: blur(8px);
+    }
+    .badge-gold {
+      color: var(--gold);
+      border: 1px solid rgba(201,168,76,0.45);
+      background: rgba(201,168,76,0.08);
+    }
+    .badge-white {
+      color: rgba(255,255,255,0.75);
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.05);
+    }
+
+    /* ═══════════════════════════════════════════
+       CORNER ACCENT BRACKETS
+    ═══════════════════════════════════════════ */
+    .corner {
+      position: fixed; z-index: 5;
+      width: 28px; height: 28px;
+      pointer-events: none;
+      opacity: 0;
+      animation: fadeIn 0.8s ease 1.8s forwards;
+    }
+    @keyframes fadeIn { to { opacity: 0.55; } }
+
+    .corner-tl { top: 18px; left: 18px;
+      border-top: 1.5px solid var(--gold); border-left: 1.5px solid var(--gold); }
+    .corner-tr { top: 18px; right: 18px;
+      border-top: 1.5px solid var(--gold); border-right: 1.5px solid var(--gold); }
+    .corner-bl { bottom: 18px; left: 18px;
+      border-bottom: 1.5px solid var(--gold); border-left: 1.5px solid var(--gold); }
+    .corner-br { bottom: 18px; right: 18px;
+      border-bottom: 1.5px solid var(--gold); border-right: 1.5px solid var(--gold); }
+
+    /* ═══════════════════════════════════════════
+       SOUND INDICATOR (subtle top-right)
+    ═══════════════════════════════════════════ */
+    #sound-indicator {
+      position: fixed;
+      top: 24px; right: 26px;
+      z-index: 20;
+      font-family: 'Raleway', sans-serif;
+      font-size: 0.58rem;
+      font-weight: 600;
+      letter-spacing: 0.35em;
+      color: rgba(201,168,76,0.6);
+      text-transform: uppercase;
+      display: flex; align-items: center; gap: 6px;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      pointer-events: none;
+    }
+    #sound-indicator.show { opacity: 1; }
+    #sound-indicator.hide { opacity: 0; }
+
+    .sound-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      animation: dotPulse 2s ease infinite;
+    }
+    @keyframes dotPulse {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50%       { transform: scale(1.5); opacity: 1; }
+    }
+
+    /* ═══════════════════════════════════════════
+       MOBILE RESPONSIVE
+    ═══════════════════════════════════════════ */
+    @media (max-width: 680px) {
+      #content {
+        padding: 22px 18px 28px;
+        justify-content: space-between;
+      }
+      .bottom-block {
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+      }
+      .cta-wrap { align-items: center; }
+      .tech-info { align-items: center; }
+      .tech-headline { text-align: center; }
+      .tech-desc { text-align: center; }
+      .tech-badges { justify-content: center; }
+      .cta-btn {
+        clip-path: none;
+        border-radius: 3px;
+        padding: 16px 30px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .main-title { letter-spacing: 0.04em; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       LOADER
+  ═══════════════════════════════════════════ -->
+  <div id="loader">
+    <div class="loader-logo">Where Winds Meet</div>
+    <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+    <div class="loader-sub">Loading World &nbsp;·&nbsp; Please Wait</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       BACKGROUND VIDEO
+  ═══════════════════════════════════════════ -->
+  <video
+    id="bg-video"
+    autoplay muted loop playsinline
+    preload="auto"
+    aria-hidden="true"
+  >
+    <!-- Primary: Cloudinary streaming-optimized -->
+    <source src="https://res.cloudinary.com/dtgdbdcp0/video/upload/q_auto,vc_auto/v1773445977/20251219_1_fi2tbb.mp4" type="video/mp4" />
+    <!-- Fallback: raw original -->
+    <source src="https://res.cloudinary.com/dtgdbdcp0/video/upload/v1773445977/20251219_1_fi2tbb.mp4" type="video/mp4" />
+  </video>
+
+  <!-- ═══════════════════════════════════════════
+       OVERLAYS
+  ═══════════════════════════════════════════ -->
+  <div class="overlay-top"></div>
+  <div class="overlay-bottom"></div>
+  <div class="overlay-vignette"></div>
+
+  <!-- ═══════════════════════════════════════════
+       CORNER ACCENTS
+  ═══════════════════════════════════════════ -->
+  <div class="corner corner-tl"></div>
+  <div class="corner corner-tr"></div>
+  <div class="corner corner-bl"></div>
+  <div class="corner corner-br"></div>
+
+  <!-- ═══════════════════════════════════════════
+       SOUND INDICATOR
+  ═══════════════════════════════════════════ -->
+  <div id="sound-indicator">
+    <div class="sound-dot"></div>
+    <span id="sound-text">Sound On</span>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       MAIN CONTENT
+  ═══════════════════════════════════════════ -->
+  <div id="content">
+
+    <!-- TOP: TITLE -->
+    <div class="top-block">
+      <div class="aaa-badge">AAA &nbsp;·&nbsp; Next-Gen &nbsp;·&nbsp; Open World</div>
+
+      <h1 class="main-title">Where Winds Meet</h1>
+
+      <div class="title-divider">
+        <span></span>
+        <i>Wuxia &nbsp;·&nbsp; Free to Play</i>
+        <span></span>
+      </div>
+    </div>
+
+    <!-- BOTTOM ROW -->
+    <div class="bottom-block">
+
+      <!-- BOTTOM LEFT: CTA -->
+      <div class="cta-wrap">
+        <a
+          class="cta-btn"
+          href="https://to.wendiro.com/u?k=9db47141846349488810b469b5a18a32&via=25826"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Play Where Winds Meet for free"
+        >
+          Play for Free Now
+          <span class="cta-arrow">▶</span>
+        </a>
+        <span class="cta-free-badge">⊹ No Download Fee &nbsp;·&nbsp; No Pay-to-Win</span>
+      </div>
+
+      <!-- BOTTOM RIGHT: TECH INFO -->
+      <div class="tech-info">
+        <div class="tech-headline">
+          Experience the<br/>
+          <em>AAA Next-Gen Wuxia</em><br/>
+          Open World
+        </div>
+        <div class="tech-desc">
+          A vast living world forged in ancient martial arts legend —<br/>
+          explore, battle, and master the wind.
+        </div>
+        <div class="tech-badges">
+          <span class="badge badge-gold">Unreal Engine 5</span>
+          <span class="badge badge-white">Windows PC</span>
+          <span class="badge badge-gold">AAA Quality</span>
+          <span class="badge badge-white">Free to Play</span>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /content -->
+
+
+  <!-- ═══════════════════════════════════════════
+       JAVASCRIPT
+  ═══════════════════════════════════════════ -->
+  <script>
+    (() => {
+      'use strict';
+
+      const video     = document.getElementById('bg-video');
+      const loader    = document.getElementById('loader');
+      const soundInd  = document.getElementById('sound-indicator');
+      const soundTxt  = document.getElementById('sound-text');
+      let   soundUnlocked = false;
+      let   mouseCount    = 0;
+
+      /* ─────────────────────────────────────────
+         1. VIDEO FORCE-PLAY + BLACK SCREEN FIXES
+      ───────────────────────────────────────── */
+
+      // GPU composite trigger — force browser to allocate layer immediately
+      video.style.transform = 'translateZ(0) scale(1.01)';
+
+      function tryPlay() {
+        const p = video.play();
+        if (p !== undefined) {
+          p.catch(() => {
+            // Autoplay blocked — retry silently on next user gesture
+            document.addEventListener('click',      tryPlay, { once: true });
+            document.addEventListener('touchstart', tryPlay, { once: true });
+          });
+        }
+      }
+
+      // Show video when pixels are confirmed ready
+      function revealVideo() {
+        video.classList.add('visible');
+        setTimeout(() => { loader.classList.add('hidden'); }, 400);
+      }
+
+      video.addEventListener('canplay', revealVideo, { once: true });
+      video.addEventListener('canplaythrough', revealVideo, { once: true });
+
+      // Pixel render check — if videoWidth is 0 at 3s, force reload sequence
+      setTimeout(() => {
+        if (video.videoWidth === 0 || video.paused) {
+          video.load();
+          tryPlay();
+        }
+      }, 3000);
+
+      // Safety net at 6s — if still broken, try one final time
+      setTimeout(() => {
+        if (video.videoWidth === 0 || video.paused) {
+          video.src = 'https://res.cloudinary.com/dtgdbdcp0/video/upload/v1773445977/20251219_1_fi2tbb.mp4';
+          video.load();
+          tryPlay();
+        }
+      }, 6000);
+
+      // Hard fallback: if video truly can't load, dismiss loader anyway
+      setTimeout(() => {
+        if (loader && !loader.classList.contains('hidden')) {
+          loader.classList.add('hidden');
+          // Apply fallback gradient background
+          document.body.style.background =
+            'linear-gradient(160deg, #0a0a0f 0%, #111118 40%, #0d0d0a 100%)';
+        }
+      }, 9000);
+
+      video.addEventListener('error', () => {
+        loader.classList.add('hidden');
+        document.body.style.background =
+          'linear-gradient(160deg, #0a0a0f 0%, #111118 40%, #0d0d0a 100%)';
+      });
+
+      tryPlay();
+
+      /* ─────────────────────────────────────────
+         2. AUTO-UNMUTE ON FIRST INTERACTION
+            (No button — silent & automatic)
+      ───────────────────────────────────────── */
+
+      function unlockSound() {
+        if (soundUnlocked) return;
+        soundUnlocked = true;
+
+        // Remove all interaction listeners
+        ['click','scroll','keydown','touchstart'].forEach(e =>
+          document.removeEventListener(e, unlockSound)
+        );
+        document.removeEventListener('mousemove', onMouseMove);
+
+        // Smooth volume ramp 0 → 0.55 over ~750ms
+        video.muted  = false;
+        video.volume = 0;
+        let vol = 0;
+        const ramp = setInterval(() => {
+          vol = Math.min(vol + 0.035, 0.55);
+          video.volume = parseFloat(vol.toFixed(3));
+          if (vol >= 0.55) clearInterval(ramp);
+        }, 48);
+
+        // Show "Sound On" indicator briefly
+        soundInd.classList.add('show');
+        setTimeout(() => soundInd.classList.add('hide'), 3200);
+        setTimeout(() => soundInd.classList.remove('show', 'hide'), 4000);
+      }
+
+      function onMouseMove() {
+        mouseCount++;
+        if (mouseCount >= 10) unlockSound();
+      }
+
+      ['click','scroll','keydown','touchstart'].forEach(e =>
+        document.addEventListener(e, unlockSound, { passive: true })
+      );
+      document.addEventListener('mousemove', onMouseMove, { passive: true });
+
+      /* ─────────────────────────────────────────
+         3. SUBTLE PARALLAX ON VIDEO (desktop only)
+      ───────────────────────────────────────── */
+      const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+      if (mq.matches) {
+        let rafId = null;
+        let tx = 0, ty = 0, cx = 0, cy = 0;
+        const STRENGTH = 14;
+
+        document.addEventListener('mousemove', (e) => {
+          tx = ((e.clientX / window.innerWidth)  - 0.5) * STRENGTH;
+          ty = ((e.clientY / window.innerHeight) - 0.5) * STRENGTH;
+        }, { passive: true });
+
+        function animParallax() {
+          cx += (tx - cx) * 0.06;
+          cy += (ty - cy) * 0.06;
+          video.style.transform =
+            `translateZ(0) scale(1.06) translate(${cx}px, ${cy}px)`;
+          rafId = requestAnimationFrame(animParallax);
+        }
+        animParallax();
+      }
+
+    })();
+  </script>
+
+</body>
+</html>
